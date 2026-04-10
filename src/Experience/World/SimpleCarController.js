@@ -260,31 +260,31 @@ export default class SimpleCarController {
             right:    false
         }
 
-        this.driveForce   = 25000  // Forward/backward force (N)
-        this.brakeForce   = 15000  // Reverse brake force (N)
-        this.steerTorque  = 10000  // Steering torque (N·m)
+        this.driveForce   = 11000  // Reduced for smoother, less violent acceleration
+        this.brakeForce   = 6000   // Balanced brake force
 
         // Apply forces in preStep — ONLY safe time to apply forces in cannon-es
         this.experience.worldPhysics.instance.addEventListener('preStep', () => {
             const chassis = this.simpleCar.vehicle.chassisBody
             if (!chassis) return
 
-            // Drive: apply force along local -Z (forward for this chassis orientation)
+            // Drive: apply force along local +Z (forward for this chassis orientation)
             if (this.keys.forward) {
                 chassis.applyLocalForce(
-                    new CANNON.Vec3(0, 0, -this.driveForce),
+                    new CANNON.Vec3(0, 0, this.driveForce),
                     new CANNON.Vec3(0, 0, 0)
                 )
             }
             if (this.keys.backward) {
                 chassis.applyLocalForce(
-                    new CANNON.Vec3(0, 0, this.brakeForce),
+                    new CANNON.Vec3(0, 0, -this.brakeForce),
                     new CANNON.Vec3(0, 0, 0)
                 )
             }
 
             // Steer: apply torque around local Y
-            if (this.keys.left) {
+            // SWAPPED left and right logic to fix inverted steering
+            if (this.keys.right) {
                 chassis.applyLocalForce(
                     new CANNON.Vec3(0, 0, -this.driveForce * 0.5),
                     new CANNON.Vec3(-1.1, 0, 1.4)   // front-left wheel contact point
@@ -294,7 +294,7 @@ export default class SimpleCarController {
                     new CANNON.Vec3(1.1, 0, 1.4)    // front-right wheel contact point
                 )
             }
-            if (this.keys.right) {
+            if (this.keys.left) {
                 chassis.applyLocalForce(
                     new CANNON.Vec3(0, 0, this.driveForce * 0.5),
                     new CANNON.Vec3(-1.1, 0, 1.4)
