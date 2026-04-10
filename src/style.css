@@ -16,7 +16,15 @@ body {
     top: 0;
     left: 0;
     outline: none;
+    touch-action: none; /* prevent scroll/zoom on mobile while playing */
 }
+
+/* Prevent default touch behaviours on the whole page during gameplay */
+html, body {
+    touch-action: none;
+    overscroll-behavior: none;
+}
+
 
 /* Updated Nintendo-style GitHub button */
 #button {

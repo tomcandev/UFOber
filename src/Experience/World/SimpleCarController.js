@@ -215,6 +215,14 @@ export default class SimpleCarController {
         }
     }
 
+    // Called by mobile touch controls in GameManager
+    setMobileInput({ forward = false, backward = false, left = false, right = false } = {}) {
+        this.keys.forward  = forward
+        this.keys.backward = backward
+        this.keys.left     = left
+        this.keys.right    = right
+    }
+
     flipCarInPlace() {
         const chassis = this.simpleCar.vehicle.chassisBody
         
