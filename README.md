@@ -1,51 +1,93 @@
-# 🚗🍦 LeftLane — The Melbourne Milk-Run
+# 🛸🍕 UFOber
 
-**"Drive Left, Don't Drop!"**
+**"Fly. Drive. Deliver. Don't drop it."**
 
-Welcome to *LeftLane: The Melbourne Milk-Run*, an unhinged physics-based delivery simulator designed for the **2026 Vibe Coding Game Jam**.
+> *You're an alien who landed on Earth and decided to moonlight as a delivery driver. Nobody told you the roads are THIS chaotic.*
+
+Built for the **2026 Vibe Coding Game Jam** — a physics-based alien delivery simulator where you transform your UFO-car to fly over gridlocked traffic, but keeping your cargo balanced on the roof is a whole other mission.
 
 ---
 
 ## 📖 The Story
 
-Australia, 2026. The gig-economy has officially gone feral. 
-You are a contracted delivery driver for an untested tech startup that insists on strapping comically oversized, highly unbalanced cargo to the roof of a tiny hatchback using nothing but cheap bungee cords.
+You are **Zyx-7**, an extraterrestrial who crash-landed on Earth and needed quick credits to fix your ship. The only gig you could get? Food delivery.
 
-Your mission? Navigate the perilous grid of Melbourne's outer suburbs. 
-Your challenge? You must perfectly memorize **Left-Hand Traffic** rules while dodging static speed bumps, swerving around stray fruit stands, and perfectly braking at four-way intersections. One sharp turn, one harsh brake, or one clipping of a roundabout curb, and your cargo (and your paycheck) will be violently scattered across the asphalt.
+Your vehicle? A hybrid UFO-car that can drive on streets *or* transform into a hovering disc to fly over traffic. The problem? The moment you go airborne, physics becomes your enemy — every gust of wind, every sharp turn, every sudden landing threatens to send your cargo spiraling into the stratosphere.
 
-Deliver the goods. Keep the balance. Respect the left lane.
+Balance the cargo. Beat the timer. Don't embarrass your species.
 
 ---
 
-## 🎮 Gameplay Features
+## 🎮 Gameplay
 
-* **Advanced Cargo Physics Engine**: Powered by `cannon-es`, your cargo sits on the roof bound only by a flexible point-to-point constraint. The game organically calculates your Center of Gravity and Tilt Delta. Brake too hard, or twist the steering wheel too fast, and the constraint snaps. 
-* **Procedural City Generator**: Every play session spawns a unique 7x7 grid city out of pastel geometry. Master complex road systems including Roundabouts (clockwise only!), T-Junctions, and 4-way intersections equipped with cycling traffic lights.
-* **Minimap GPS Overlay**: A high-performance dual-render `OrthographicCamera` pipeline using WebGL Scissor/Viewport masking feeds a live top-down map to the corner of your screen. 
-* **Interactive Hazards**: Yellow speed bumps will test your suspension, while chaotic fruit stands on the sidewalk are comprised of dynamic physics spheres. Crash into a stand and watch the apples roll!
-* **Touch/Web Friendly UI**: Complete with an HTML DOM-layered HUD displaying real-time monetary penalties, a live Physics Balance Bar, and emergency Reset macros!
+- **Drive Mode**: Navigate city streets, obey (or ignore) traffic lights, dodge speed bumps and fruit stands
+- **Physics-Based Cargo**: Your delivery sits on the roof attached by a constraint — sharp turns and hard braking will make it wobble, tilt, and eventually fly off
+- **Deliver for Credits**: Reach the glowing **teal pickup beam** → cargo loads → race to the **purple dropoff beam** before time runs out
+- **Reset / Beam Up**: Press `R` to instantly right your vehicle if you flip
+
+### Controls
+| Key | Action |
+|-----|--------|
+| `W` / `↑` | Accelerate |
+| `S` / `↓` | Brake / Reverse |
+| `A` / `←` | Steer Left |
+| `D` / `→` | Steer Right |
+| `Space` | Boost Jump |
+| `R` | Beam Up (reset / flip car) |
 
 ---
 
 ## 🛠️ Technical Architecture
 
-This project strictly adheres to a "No-Asset Download" rule. 
-* Everything you see is **Procedurally Built** — not a single `.gltf`, `.obj`, or `.png` is loaded from a hard drive. 
-* Textures are procedural Three.js Toon Materials.
-* The city, cars, road stripes, and traffic lights are purely mathematical `BoxGeometry` and `CylinderGeometry`.
-* Bundled ultra-fast using **Vite**. Hot-Module-Reloading ensures zero-latency workflow iterations.
+**100% procedural — zero asset downloads.**
 
-### Dependencies
-- **Three.js** (Rendering)
-- **Cannon-es** (Physics & Collisions)
-- **Vite** (Build Tooling)
+- **Three.js** — Rendering & toon-shaded visuals
+- **Cannon-es** — RaycastVehicle physics + cargo constraint simulation
+- **Vite** — Lightning-fast bundler with HMR
+
+Everything in the scene — roads, buildings, traffic lights, roundabouts, the car, the cargo — is built entirely from `BoxGeometry`, `CylinderGeometry`, and `SphereGeometry`. Not a single `.gltf` or `.png` file exists in this project.
+
+### City Generation
+A procedural 7×7 grid generates:
+- 4-way intersections with cycling traffic lights
+- Roundabouts with clockwise flow arrows
+- T-junctions at grid edges
+- Pastel toon-shaded buildings filling every block
+- Speed bumps and fruit stands as physics hazards
+
+### Cargo Physics
+The cargo box sits on the car roof connected via a physics `PointToPointConstraint`. During delivery:
+1. The tilt angle between the car's up-vector and the cargo's up-vector is calculated every frame
+2. An artificial spring torque resists tilting (simulated spring: `torque = tiltAngle × 100`)
+3. If tilt exceeds `maxTilt (0.5 rad ≈ 30°)` — constraint breaks, delivery fails
+
+### Minimap
+A dual-render pipeline using WebGL `setScissor` / `setViewport` draws a live top-down `OrthographicCamera` view to the top-right corner.
+
+---
 
 ## 🚀 Running Locally
 
-Ready to drive?
 ```bash
 npm install
 npm run dev
 ```
-Open `http://localhost:3000` or whatever port Vite provides, and hold on tight to your cargo!
+
+Open `http://localhost:3000` and beam down to Earth. 🛸
+
+---
+
+## 🏆 Vibe Jam 2026
+
+- ✅ Built entirely with AI assistance (≥90% AI-generated code)
+- ✅ Created after April 1, 2026
+- ✅ No login, no signup, 100% free
+- ✅ Zero loading screens, zero external assets
+- ✅ Embedded Vibe Jam tracking widget
+- ✅ Portal entry/exit integration
+
+**One-sentence pitch:** *"You're an alien delivery driver who can fly over traffic — but keeping the pizza on your roof is harder than it looks."*
+
+---
+
+*UFOber v1.0 — Built by tomcandev for Vibe Jam 2026*

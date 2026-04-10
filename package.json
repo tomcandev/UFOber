@@ -1,7 +1,7 @@
 {
-  "name": "leftlane",
+  "name": "ufober",
   "version": "1.0.0",
-  "description": "Drive left. Don't drop the giant ice cream. A 3D driving game for Vibe Jam 2026.",
+  "description": "UFOber — Fly, Drive, Deliver! A Vibe Jam 2026 game.",
   "scripts": {
     "dev": "vite",
     "build": "vite build",

@@ -1,8 +1,8 @@
-# 🚗🍦 LeftLane — Product Requirements Document (PRD) v2
+# 🛸🍕 UFOber — Product Requirements Document (PRD) v3
 
-> **Tagline:** *"Drive left. Don't drop the giant ice cream."*
+> **Tagline:** *"Fly. Drive. Deliver. Don't drop it."*
 > 
-> A hilarious 3D web-based driving game where you deliver absurdly oversized objects on your car's roof while learning to drive on the LEFT side of the road in Australia.
+> A physics-based alien delivery simulator where you transform your UFO-car to fly over traffic, balance cargo on the roof, and race against the clock across a procedural city.
 > Built for the **2026 Vibe Coding Game Jam**.
 
 ---
@@ -29,7 +29,7 @@ You are a newly arrived delivery driver in Australia, originating from a right-h
 | 🏆 **Vibe Jam Fit** | Meets all criteria: Instant load, no signup, web-based, ThreeJS powered. |
 
 ### One-sentence Pitch
-> *"Deliver a giant wobbling ice cream cone across an Australian city — but you've never driven on the left side of the road before."*
+> *"You're an alien delivery driver who can fly over traffic — but keeping the pizza on your roof is harder than it looks."*
 
 ### Genre
 **Arcade / Simulation / Comedy**
@@ -449,10 +449,10 @@ function exitPortal(playerStats) {
 
 | Field | Content |
 |-------|-------|
-| **Game Name** | LeftLane |
-| **Pitch** | *"Deliver a giant wobbling ice cream cone across an Australian city — but you've never driven on the left side of the road before."* |
-| **Genre** | Simulation (Other: Arcade Comedy Delivery) |
-| **Inspiration**| Personal struggle adapting to Australian left-hand traffic, mashed up with the absurd urgency of Crazy Taxi. |
+| **Game Name** | UFOber |
+| **Pitch** | *"You're an alien delivery driver who can fly over traffic — but keeping the pizza on your roof is harder than it looks."* |
+| **Genre** | Simulation (Other: Arcade Comedy Sci-Fi Delivery) |
+| **Inspiration**| UFO movies, Crazy Taxi, Uber Eats real-life chaos, and the universal experience of almost dropping takeout. |
 | **Engine** | ThreeJS |
 | **Mobile Ready**| Yes |
 | **Multiplayer** | No |
