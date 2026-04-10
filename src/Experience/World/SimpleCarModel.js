@@ -1,9 +1,9 @@
 import * as THREE from 'three'
-import Experience from '../Experience.js'
 
 export default class SimpleCarModel {
-    constructor() {
-        this.experience = new Experience()
+    constructor(simpleCar) {
+        this.simpleCar = simpleCar
+        this.experience = simpleCar.experience
         this.scene = this.experience.scene
 
         // Nintendo-style vibrant colors
@@ -130,27 +130,27 @@ export default class SimpleCarModel {
         ringR.rotation.y = Math.PI / 2
         this.chassisMesh.add(ringR)
         
-        // === WHEELS ===
-        // Wheel positions - matching physics, further from chassis
+        // Wheel positions - matching physics EXACTLY
         const wheelPositions = {
-            frontLeft: { x: 1.3, y: -0.2, z: 1.5 },
-            frontRight: { x: -1.3, y: -0.2, z: 1.5 },
-            rearLeft: { x: 1.3, y: -0.2, z: -1.3 },
-            rearRight: { x: -1.3, y: -0.2, z: -1.3 }
+            frontLeft: { x: 1.1, y: -0.45, z: 1.4 },
+            frontRight: { x: -1.1, y: -0.45, z: 1.4 },
+            rearLeft: { x: 1.1, y: -0.45, z: -1.2 },
+            rearRight: { x: -1.1, y: -0.45, z: -1.2 }
         }
         
         // All wheels same size (0.5 radius to match physics spheres)
+        const startY = 5 // Temporary starting pos from setModel() legacy
         this.frontWheelMesh1 = this.createKartWheel(0.55, 0.45, color)
         this.frontWheelMesh1.position.set(
             5 + wheelPositions.frontLeft.x,
-            5 + wheelPositions.frontLeft.y,
+            startY + wheelPositions.frontLeft.y,
             wheelPositions.frontLeft.z
         )
 
         this.frontWheelMesh2 = this.createKartWheel(0.55, 0.45, color)
         this.frontWheelMesh2.position.set(
             5 + wheelPositions.frontRight.x,
-            5 + wheelPositions.frontRight.y,
+            startY + wheelPositions.frontRight.y,
             wheelPositions.frontRight.z
         )
 
@@ -158,14 +158,14 @@ export default class SimpleCarModel {
         this.rearWheelMesh1 = this.createKartWheel(0.55, 0.45, color)
         this.rearWheelMesh1.position.set(
             5 + wheelPositions.rearLeft.x,
-            5 + wheelPositions.rearLeft.y,
+            startY + wheelPositions.rearLeft.y,
             wheelPositions.rearLeft.z
         )
 
         this.rearWheelMesh2 = this.createKartWheel(0.55, 0.45, color)
         this.rearWheelMesh2.position.set(
             5 + wheelPositions.rearRight.x,
-            5 + wheelPositions.rearRight.y,
+            startY + wheelPositions.rearRight.y,
             wheelPositions.rearRight.z
         )
         
@@ -177,8 +177,9 @@ export default class SimpleCarModel {
     createKartWheel(radius, width, accentColor) {
         const wheelGroup = new THREE.Group()
 
-        // Tire (black rubber with shine)
+        // Tire: Points along X natively
         const tireGeometry = new THREE.CylinderGeometry(radius, radius, width, 32)
+        tireGeometry.rotateZ(Math.PI / 2)
         const tireMaterial = new THREE.MeshToonMaterial({
             color: 0x0a0a0a,
             emissive: 0x1a1a1a
@@ -187,28 +188,29 @@ export default class SimpleCarModel {
         tire.castShadow = true
         wheelGroup.add(tire)
 
-        // Rim (metallic with accent color)
-        const rimGeometry = new THREE.CylinderGeometry(radius * 0.65, radius * 0.65, width + 0.05, 16)
+        // Rim: Points along X
+        const rimGeometry = new THREE.CylinderGeometry(radius * 0.65, radius * 0.65, width + 0.02, 16)
+        rimGeometry.rotateZ(Math.PI / 2)
         const rimMaterial = new THREE.MeshToonMaterial({
             color: 0xCCCCCC,
             emissive: accentColor,
             emissiveIntensity: 0.3
         })
         const rim = new THREE.Mesh(rimGeometry, rimMaterial)
-        rim.position.z = 0.01
         wheelGroup.add(rim)
 
-        // Spokes/lugs for detail
+        // Spokes: Star pattern in the YZ plane (around X axis)
         for (let i = 0; i < 5; i++) {
-            const spokeGeometry = new THREE.BoxGeometry(0.08, radius * 0.4, 0.04)
+            const spokeGeometry = new THREE.BoxGeometry(width + 0.04, radius * 0.8, 0.08)
             const spokeMaterial = new THREE.MeshToonMaterial({ color: accentColor })
             const spoke = new THREE.Mesh(spokeGeometry, spokeMaterial)
-            spoke.rotation.z = (i / 5) * Math.PI * 2
+            spoke.rotation.x = (i / 5) * Math.PI * 2
             rim.add(spoke)
         }
 
         // Center hub
         const hubGeometry = new THREE.CylinderGeometry(radius * 0.2, radius * 0.2, width + 0.1, 16)
+        hubGeometry.rotateZ(Math.PI / 2)
         const hubMaterial = new THREE.MeshToonMaterial({ color: accentColor })
         const hub = new THREE.Mesh(hubGeometry, hubMaterial)
         wheelGroup.add(hub)
@@ -218,25 +220,7 @@ export default class SimpleCarModel {
 
     updateMeshPosition(mesh, body) {
         mesh.position.copy(body.position)
-
-        if (mesh === this.frontWheelMesh1 ||
-            mesh === this.frontWheelMesh2 ||
-            mesh === this.rearWheelMesh1 ||
-            mesh === this.rearWheelMesh2) {
-
-            mesh.rotation.set(0, 0, Math.PI / 2)
-
-            const bodyQuat = new THREE.Quaternion(
-                body.quaternion.x,
-                body.quaternion.y,
-                body.quaternion.z,
-                body.quaternion.w
-            )
-
-            mesh.quaternion.premultiply(bodyQuat)
-        } else {
-            mesh.quaternion.copy(body.quaternion)
-        }
+        mesh.quaternion.copy(body.quaternion)
     }
     
     // Change car color

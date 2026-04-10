@@ -1,12 +1,11 @@
-import SimpleCar from './SimpleCar.js'
 import * as CANNON from 'cannon-es'
 import * as THREE from 'three'
-import Experience from '../Experience.js'
 
 export default class SimpleCarController {
-    constructor() {
-        this.experience = new Experience()
-        this.simpleCar = new SimpleCar() // Get the singleton instance of SimpleCar
+    constructor(world) {
+        this.world = world
+        this.experience = world.experience
+        this.simpleCar = world.simpleCar
         this.maxSteerVal = Math.PI / 6.5  // Tighter steering for better control
         // Positive drive force should map to "forward" with ArrowUp/W
         this.maxForce = 65
@@ -37,7 +36,7 @@ export default class SimpleCarController {
 
             // Ray starting from slightly above the car's position
             const start = new CANNON.Vec3(position.x, position.y - 0.3, position.z);
-            const end = new CANNON.Vec3(position.x, position.y - 1.0, position.z);
+            const end = new CANNON.Vec3(position.x, position.y - 1.5, position.z);
 
             // Perform the raycast
             const result = new CANNON.RaycastResult();
@@ -216,86 +215,117 @@ export default class SimpleCarController {
         }
     }
 
+    flipCarInPlace() {
+        const chassis = this.simpleCar.vehicle.chassisBody
+        
+        // Stop motion
+        chassis.velocity.setZero()
+        chassis.angularVelocity.setZero()
+        
+        // Move slightly up so it doesn't clip into ground
+        chassis.position.y += 2.0
+        
+        // Reset rotation but keep facing the same direction
+        const euler = new CANNON.Vec3()
+        chassis.quaternion.toEuler(euler)
+        chassis.quaternion.setFromEuler(0, euler.y, 0)
+        
+        // Reset wheels
+        if (this.simpleCar.vehicle.wheelBodies && this.simpleCar.simpleCarPhysics.wheelLocalPositions) {
+            this.simpleCar.vehicle.wheelBodies.forEach((wheel, index) => {
+                wheel.velocity.setZero()
+                wheel.angularVelocity.setZero()
+
+                // Reposition wheels relative to the new chassis position
+                const localPos = this.simpleCar.simpleCarPhysics.wheelLocalPositions[index]
+                if (localPos) {
+                    const worldPos = new CANNON.Vec3()
+                    chassis.pointToWorldFrame(localPos, worldPos)
+                    wheel.position.copy(worldPos)
+                    wheel.quaternion.copy(chassis.quaternion)
+                }
+            })
+        }
+
+        // Dropping cargo penalty for flipping is handled natively by balance physics!
+    }
+
     setSteering() {
-        document.addEventListener("keydown", (event) => {
-            switch (event.key) {
-                case "w":
-                case "ArrowUp":
-                    // Drive both rear wheels in the same direction
-                    this.simpleCar.vehicle.setWheelForce(this.maxForce, 0)
-                    this.simpleCar.vehicle.setWheelForce(this.maxForce, 1)
-                    break
+        // Track which keys are currently held; we apply forces in a preStep callback
+        // so forces are applied at the RIGHT moment in the physics cycle (not cleared)
+        this.keys = {
+            forward:  false,
+            backward: false,
+            left:     false,
+            right:    false
+        }
 
-                case 's':
-                case 'ArrowDown':
-                    this.simpleCar.vehicle.setWheelForce(-this.maxForce * 0.6, 0)
-                    this.simpleCar.vehicle.setWheelForce(-this.maxForce * 0.6, 1)
-                    break
+        this.driveForce   = 25000  // Forward/backward force (N)
+        this.brakeForce   = 15000  // Reverse brake force (N)
+        this.steerTorque  = 10000  // Steering torque (N·m)
 
-                case 'a':
-                case 'ArrowLeft':
-                    this.simpleCar.vehicle.setSteeringValue(this.maxSteerVal, 2)
-                    this.simpleCar.vehicle.setSteeringValue(this.maxSteerVal, 3)
-                    break
+        // Apply forces in preStep — ONLY safe time to apply forces in cannon-es
+        this.experience.worldPhysics.instance.addEventListener('preStep', () => {
+            const chassis = this.simpleCar.vehicle.chassisBody
+            if (!chassis) return
 
-                case 'd':
-                case 'ArrowRight':
-                    this.simpleCar.vehicle.setSteeringValue(-this.maxSteerVal, 2)
-                    this.simpleCar.vehicle.setSteeringValue(-this.maxSteerVal, 3)
-                    break
+            // Drive: apply force along local -Z (forward for this chassis orientation)
+            if (this.keys.forward) {
+                chassis.applyLocalForce(
+                    new CANNON.Vec3(0, 0, -this.driveForce),
+                    new CANNON.Vec3(0, 0, 0)
+                )
+            }
+            if (this.keys.backward) {
+                chassis.applyLocalForce(
+                    new CANNON.Vec3(0, 0, this.brakeForce),
+                    new CANNON.Vec3(0, 0, 0)
+                )
+            }
 
-                case ' ':
-                    // Jump with limited uses
-                    this.jumpCar()
-                    break
-
-                case 'c':
-                    // Change car color
-                    this.changeCarColor()
-                    break
-
-                case 'b':
-                    // Turbo boost
-                    this.turboBoost()
-                    break
-
-                case 'r':
-                    // Full reset - just like the button
-                    window.location.reload()
-                    break
+            // Steer: apply torque around local Y
+            if (this.keys.left) {
+                chassis.applyLocalForce(
+                    new CANNON.Vec3(0, 0, -this.driveForce * 0.5),
+                    new CANNON.Vec3(-1.1, 0, 1.4)   // front-left wheel contact point
+                )
+                chassis.applyLocalForce(
+                    new CANNON.Vec3(0, 0, this.driveForce * 0.5),
+                    new CANNON.Vec3(1.1, 0, 1.4)    // front-right wheel contact point
+                )
+            }
+            if (this.keys.right) {
+                chassis.applyLocalForce(
+                    new CANNON.Vec3(0, 0, this.driveForce * 0.5),
+                    new CANNON.Vec3(-1.1, 0, 1.4)
+                )
+                chassis.applyLocalForce(
+                    new CANNON.Vec3(0, 0, -this.driveForce * 0.5),
+                    new CANNON.Vec3(1.1, 0, 1.4)
+                )
             }
         })
 
-        // Reset force on keyup
+        document.addEventListener('keydown', (event) => {
+            switch (event.key) {
+                case 'w': case 'ArrowUp':    this.keys.forward  = true; break
+                case 's': case 'ArrowDown':  this.keys.backward = true; break
+                case 'a': case 'ArrowLeft':  this.keys.left     = true; break
+                case 'd': case 'ArrowRight': this.keys.right    = true; break
+                case ' ':  this.jumpCar(); break
+                case 'c':  this.changeCarColor(); break
+                case 'b':  this.turboBoost(); break
+                case 'r':  this.flipCarInPlace(); break
+            }
+        })
+
         document.addEventListener('keyup', (event) => {
             switch (event.key) {
-                case 'w':
-                case 'ArrowUp':
-                    this.simpleCar.vehicle.setWheelForce(0, 0)
-                    this.simpleCar.vehicle.setWheelForce(0, 1)
-                    break
-
-                case 's':
-                case 'ArrowDown':
-                    this.simpleCar.vehicle.setWheelForce(0, 0)
-                    this.simpleCar.vehicle.setWheelForce(0, 1)
-                    break
-
-                case 'a':
-                case 'ArrowLeft':
-                    this.simpleCar.vehicle.setSteeringValue(0, 2)
-                    this.simpleCar.vehicle.setSteeringValue(0, 3)
-                    break
-
-                case 'd':
-                case 'ArrowRight':
-                    this.simpleCar.vehicle.setSteeringValue(0, 2)
-                    this.simpleCar.vehicle.setSteeringValue(0, 3)
-                    break
+                case 'w': case 'ArrowUp':    this.keys.forward  = false; break
+                case 's': case 'ArrowDown':  this.keys.backward = false; break
+                case 'a': case 'ArrowLeft':  this.keys.left     = false; break
+                case 'd': case 'ArrowRight': this.keys.right    = false; break
             }
         })
     }
 }
-
-
-

@@ -1,10 +1,9 @@
 import * as THREE from "three"
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
-import Experience from "./Experience.js"
 
 export default class Camera {
-    constructor() {
-        this.experience = new Experience()
+    constructor(experience) {
+        this.experience = experience
         this.sizes = this.experience.sizes
         this.scene = this.experience.scene
         this.canvas = this.experience.canvas
@@ -43,6 +42,24 @@ export default class Camera {
         this.instance.position.set(5, 15, 25)
         this.instance.lookAt(new THREE.Vector3(5, 0, 0))
         this.scene.add(this.instance)
+
+        // Minimap Camera (Orthographic)
+        const frustumSize = 80 // How much of the map to see
+        const aspect = 1 // Square minimap
+        this.minimapCamera = new THREE.OrthographicCamera(
+            frustumSize * aspect / -2,
+            frustumSize * aspect / 2,
+            frustumSize / 2,
+            frustumSize / -2,
+            1,
+            500
+        )
+        // Position it high up looking down
+        this.minimapCamera.position.set(5, 100, 0)
+        this.minimapCamera.lookAt(new THREE.Vector3(5, 0, 0))
+        // Helpful to fix rotation so up is north
+        this.minimapCamera.up.set(0, 0, -1)
+        this.scene.add(this.minimapCamera)
     }
 
     setOrbitControls() {
@@ -90,6 +107,10 @@ export default class Camera {
         // Smooth look-at
         this.currentLookAt.lerp(lookAtPoint, smoothness * 1.5)
         this.instance.lookAt(this.currentLookAt)
+
+        // Sync Minimap Camera
+        this.minimapCamera.position.set(target.x, 200, target.z)
+        this.minimapCamera.lookAt(new THREE.Vector3(target.x, 0, target.z))
     }
 
     resize() {

@@ -1,27 +1,25 @@
 import * as THREE from 'three'
 import * as CANNON from 'cannon-es'
-import Experience from '../Experience.js'
 import SimpleCarModel from './SimpleCarModel.js'
 import SimpleCarPhysics from './SimpleCarPhysics.js'
 
-let instance = null
-
 export default class SimpleCar {
-    constructor() {
-        // Singleton
-        if (instance) {
-            return instance
-        }
+    constructor(world) {
+        this.world = world
+        this.experience = world.experience
+        this.scene = world.scene
 
-        instance = this
-
-        this.experience = new Experience()
-        this.scene = this.experience.scene
-
-        this.simpleCarModel = new SimpleCarModel()
-        this.simpleCarPhysics = new SimpleCarPhysics()
-
+        this.simpleCarModel = new SimpleCarModel(this)
+        this.simpleCarPhysics = new SimpleCarPhysics(this)
+        
         this.vehicle = this.simpleCarPhysics.vehicle
+
+        // Add meshes to the scene (now that both model and physics are ready)
+        this.scene.add(this.simpleCarModel.chassisMesh)
+        this.scene.add(this.simpleCarModel.frontWheelMesh1)
+        this.scene.add(this.simpleCarModel.frontWheelMesh2)
+        this.scene.add(this.simpleCarModel.rearWheelMesh1)
+        this.scene.add(this.simpleCarModel.rearWheelMesh2)
 
         this.time = this.experience.time
 
@@ -58,22 +56,28 @@ export default class SimpleCar {
     
     // Update car color from settings
     updateColor(colorHex) {
-        if (this.chassisMesh && this.chassisMesh.children) {
-            this.chassisMesh.children.forEach(child => {
-                if (child.material && child.material.color) {
-                    // Only update the main body, not windows or other parts
-                    const currentHex = child.material.color.getHex()
-                    // Check if it's a bright color (not black/gray for windows)
-                    if (currentHex > 0x333333) {
-                        child.material.color.set(colorHex)
-                        if (child.material.emissive) {
-                            child.material.emissive.set(colorHex)
-                            child.material.emissiveIntensity = 0.1
+        if (!colorHex || !this.chassisMesh) return
+
+        this.chassisMesh.traverse((child) => {
+            if (child.isMesh && child.material) {
+                // Handle both single material and array of materials
+                const materials = Array.isArray(child.material) ? child.material : [child.material]
+                
+                materials.forEach(mat => {
+                    if (mat.color) {
+                        const currentHex = mat.color.getHex()
+                        // Check if it's a bright color (not black/gray for windows/details)
+                        if (currentHex > 0x333333) {
+                            mat.color.set(colorHex)
+                            if (mat.emissive) {
+                                mat.emissive.set(colorHex)
+                                mat.emissiveIntensity = 0.1
+                            }
                         }
                     }
-                }
-            })
-        }
+                })
+            }
+        })
     }
     
     // Reset car position
@@ -84,30 +88,41 @@ export default class SimpleCar {
             chassis.velocity.setZero()
             chassis.angularVelocity.setZero()
             
-            // Reset position - on the starting line
-            chassis.position.set(55, 2, 5)
+            // Reset position - on the starting road near center
+            chassis.position.set(0, 1.5, 8)
             
-            // Reset rotation to face forward (along the track)
-            chassis.quaternion.setFromAxisAngle(
-                new CANNON.Vec3(0, 1, 0),
-                -Math.PI / 2
-            )
+            // Reset rotation to face forward (along the +Z road)
+            chassis.quaternion.set(0, 0, 0, 1)
             
             // Wake up the body
             chassis.wakeUp()
         }
         
         // Reset wheels
-        if (this.vehicle.wheelBodies) {
-            this.vehicle.wheelBodies.forEach(wheel => {
+        if (this.vehicle.wheelBodies && this.simpleCarPhysics.wheelLocalPositions) {
+            this.vehicle.wheelBodies.forEach((wheel, index) => {
                 wheel.velocity.setZero()
                 wheel.angularVelocity.setZero()
+
+                // Correctly teleport wheel to its local offset relative to the new chassis position
+                const localPos = this.simpleCarPhysics.wheelLocalPositions[index]
+                if (localPos) {
+                    const worldPos = new CANNON.Vec3()
+                    chassis.pointToWorldFrame(localPos, worldPos)
+                    wheel.position.copy(worldPos)
+                    wheel.quaternion.copy(chassis.quaternion)
+                }
+                
                 wheel.wakeUp()
             })
         }
     }
 
     update() {
+        if (this.simpleCarPhysics) {
+            this.simpleCarPhysics.update()
+        }
+
         if (this.chassisMesh) {
             this.simpleCarModel.updateMeshPosition(this.chassisMesh, this.vehicle.chassisBody)
         }

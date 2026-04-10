@@ -1,28 +1,41 @@
 import * as CANNON from 'cannon-es'
 import * as THREE from 'three'
-import Experience from "../Experience.js";
 import Environment from "./Environment.js";
 import Floor from "./Floor.js";
+import CityMap from "./CityMap.js";
 import SimpleCar from "./SimpleCar.js";
 import SimpleCarController from "./SimpleCarController.js";
 import GameManager from "./GameManager.js";
+import CargoSystem from "./CargoSystem.js";
+import TrafficLights from "./TrafficLights.js";
+import Obstacles from "./Obstacles.js";
 
 export default class World {
-    constructor() {
-        this.experience = new Experience()
+    constructor(experience) {
+        this.experience = experience
         this.scene = this.experience.scene
 
         // Setup the world
-        this.floor = new Floor()
-        this.simpleCar = new SimpleCar()
-        this.simpleCarController = new SimpleCarController()
-        this.environment = new Environment()
+        this.floor = new Floor(this)
+        this.cityMap = new CityMap(this)
+        this.simpleCar = new SimpleCar(this)
+        this.simpleCarController = new SimpleCarController(this)
+        this.environment = new Environment(this)
         
         // Add game elements (coins, score, timer)
-        this.gameManager = new GameManager()
+        this.gameManager = new GameManager(this)
         
         // Track last boost time to prevent spam
         this.lastBoostTime = 0
+
+        // Add the cargo system on top of the car
+        this.cargoSystem = new CargoSystem(this)
+
+        // Traffic lights at 4-way intersections
+        this.trafficLights = new TrafficLights(this)
+
+        // Road hazards
+        this.obstacles = new Obstacles(this)
     }
 
     update() {
@@ -38,6 +51,21 @@ export default class World {
                 this.applyBoost()
                 this.lastBoostTime = Date.now()
             }
+        }
+
+        // Update cargo physics and checking
+        if (this.cargoSystem) {
+            this.cargoSystem.update()
+        }
+
+        // Cycle traffic lights
+        if (this.trafficLights) {
+            this.trafficLights.update(this.experience.time.delta)
+        }
+
+        // Update dynamic fruits
+        if (this.obstacles) {
+            this.obstacles.update()
         }
     }
     

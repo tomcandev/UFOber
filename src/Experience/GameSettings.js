@@ -1,13 +1,12 @@
 import GUI from 'lil-gui'
-import Experience from './Experience.js'
 
 /**
  * GameSettings - Central settings manager with lil-gui controls
  * Controls appearance, gameplay, and debug parameters
  */
 export default class GameSettings {
-    constructor() {
-        this.experience = new Experience()
+    constructor(experience) {
+        this.experience = experience
         
         // Default settings
         this.settings = {

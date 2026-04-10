@@ -18,6 +18,7 @@ export default class Experience {
         }
 
         instance = this
+        window.experience = this
 
         // Options
         this.canvas = canvas
@@ -27,11 +28,11 @@ export default class Experience {
         this.sizes = new Sizes()
         this.time = new Time()
         this.scene = new THREE.Scene()
-        this.worldPhysics = new PhysicsWorld()
-        this.camera = new Camera()
-        this.renderer = new Renderer()
+        this.worldPhysics = new PhysicsWorld(this)
+        this.camera = new Camera(this)
+        this.renderer = new Renderer(this)
 
-        this.world = new World()
+        this.world = new World(this)
 
         // Access simpleCar directly from world
         if (this.world.simpleCar) {
@@ -39,7 +40,7 @@ export default class Experience {
         }
         
         // Initialize game settings GUI (after world is created)
-        this.gameSettings = new GameSettings()
+        this.gameSettings = new GameSettings(this)
         this.setupSettingsCallbacks()
 
         // Sizes resize event

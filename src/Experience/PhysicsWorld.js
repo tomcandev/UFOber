@@ -1,10 +1,9 @@
 import * as CANNON from 'cannon-es'
 // import CannonDebugger from 'cannon-es-debugger'
-import Experience  from './Experience.js'
 
 export default class PhysicsWorld {
-    constructor() {
-        this.experience = new Experience()
+    constructor(experience) {
+        this.experience = experience
         this.scene = this.experience.scene
         this.setWorldPhysics()
     }
@@ -34,7 +33,9 @@ export default class PhysicsWorld {
     }
 
     update() {
-        this.instance.fixedStep()
+        // Provide elapsed delta time in seconds
+        const dt = this.experience.time.delta / 1000
+        this.instance.fixedStep(dt)
         
         if (this.cannonDebugger) {
             this.cannonDebugger.update()

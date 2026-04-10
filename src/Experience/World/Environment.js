@@ -1,10 +1,10 @@
 import * as THREE from "three"
-import Experience from "../Experience.js"
 
 export default class Environment {
-    constructor() {
-        this.experience = new Experience()
-        this.scene = this.experience.scene
+    constructor(world) {
+        this.world = world
+        this.experience = world.experience
+        this.scene = world.scene
         this.debug = this.experience.debug
         
         // Nintendo-style colors
@@ -90,6 +90,7 @@ export default class Environment {
         
         // Create gradient material with shaders for Nintendo cartoon look
         const skyMaterial = new THREE.ShaderMaterial({
+            uniforms: {},
             vertexShader: `
                 varying vec3 vWorldPosition;
                 
