@@ -7,10 +7,10 @@ export default class SimpleCarPhysics {
 
         // Wheel positions relative to chassis center
         this.wheelLocalPositions = [
-            new CANNON.Vec3( 1.1, -0.45, -1.2),  // 0: rear right
-            new CANNON.Vec3(-1.1, -0.45, -1.2),  // 1: rear left
-            new CANNON.Vec3( 1.1, -0.45,  1.4),  // 2: front right
-            new CANNON.Vec3(-1.1, -0.45,  1.4)   // 3: front left
+            new CANNON.Vec3( 1.1, -0.05, -1.2),  // 0: rear right
+            new CANNON.Vec3(-1.1, -0.05, -1.2),  // 1: rear left
+            new CANNON.Vec3( 1.1, -0.05,  1.4),  // 2: front right
+            new CANNON.Vec3(-1.1, -0.05,  1.4)   // 3: front left
         ]
 
         this.setPhysics()
@@ -32,7 +32,8 @@ export default class SimpleCarPhysics {
 
         // ── Chassis ────────────────────────────────────────────────────
         const chassisShape = new CANNON.Box(new CANNON.Vec3(1.05, 0.35, 1.65))
-        const chassisBody  = new CANNON.Body({ mass: 150, shape: chassisShape })
+        const chassisBody  = new CANNON.Body({ mass: 1500 }) // increased mass
+        chassisBody.addShape(chassisShape, new CANNON.Vec3(0, 0.4, 0)) // lower CoM
         chassisBody.position.set(0, 1.5, 8)
         chassisBody.allowSleep     = false
         chassisBody.linearDamping  = 0.1
@@ -47,7 +48,7 @@ export default class SimpleCarPhysics {
 
         this.wheelLocalPositions.forEach((pos) => {
             const wheelBody = new CANNON.Body({
-                mass: 5,
+                mass: 50,
                 material: wheelMaterial,
                 shape: new CANNON.Sphere(wheelRadius)
             })

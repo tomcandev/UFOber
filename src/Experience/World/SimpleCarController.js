@@ -21,8 +21,8 @@ export default class SimpleCarController {
         
         // Control feel
         this.steerSensitivity = 0.06 // More responsive steering
-        this.jumpImpulse = 45 // Less bouncy
-        this.boostForce = 100 // Smoother boost
+        this.jumpImpulse = 450 // Scaled for higher mass
+        this.boostForce = 1150 // Scaled for higher mass
 
         this.setSteering()
         this.setupGroundDetection()
@@ -58,7 +58,7 @@ export default class SimpleCarController {
         if (this.jumpCount < this.maxJumps) {
             // Apply upward impulse - less bouncy
             this.simpleCar.vehicle.chassisBody.applyImpulse(
-                new CANNON.Vec3(0, 45, 0),
+                new CANNON.Vec3(0, 450, 0),
                 new CANNON.Vec3(0, 0, 0)
             )
             this.jumpCount++
@@ -152,7 +152,7 @@ export default class SimpleCarController {
         )
 
         // Slightly stronger boost (tad faster overall)
-        direction.scale(115, direction)
+        direction.scale(1150, direction)
 
         // Apply the impulse
         this.simpleCar.vehicle.chassisBody.applyImpulse(
@@ -260,8 +260,8 @@ export default class SimpleCarController {
             right:    false
         }
 
-        this.driveForce   = 11000  // Reduced for smoother, less violent acceleration
-        this.brakeForce   = 6000   // Balanced brake force
+        this.driveForce   = 110000  // Scaled for smoothing out with 10x mass
+        this.brakeForce   = 60000   // Balanced brake force
 
         // Apply forces in preStep — ONLY safe time to apply forces in cannon-es
         this.experience.worldPhysics.instance.addEventListener('preStep', () => {
@@ -286,21 +286,21 @@ export default class SimpleCarController {
             // SWAPPED left and right logic to fix inverted steering
             if (this.keys.right) {
                 chassis.applyLocalForce(
-                    new CANNON.Vec3(0, 0, -this.driveForce * 0.5),
+                    new CANNON.Vec3(0, 0, -this.driveForce * 0.15),
                     new CANNON.Vec3(-1.1, 0, 1.4)   // front-left wheel contact point
                 )
                 chassis.applyLocalForce(
-                    new CANNON.Vec3(0, 0, this.driveForce * 0.5),
+                    new CANNON.Vec3(0, 0, this.driveForce * 0.15),
                     new CANNON.Vec3(1.1, 0, 1.4)    // front-right wheel contact point
                 )
             }
             if (this.keys.left) {
                 chassis.applyLocalForce(
-                    new CANNON.Vec3(0, 0, this.driveForce * 0.5),
+                    new CANNON.Vec3(0, 0, this.driveForce * 0.15),
                     new CANNON.Vec3(-1.1, 0, 1.4)
                 )
                 chassis.applyLocalForce(
-                    new CANNON.Vec3(0, 0, -this.driveForce * 0.5),
+                    new CANNON.Vec3(0, 0, -this.driveForce * 0.15),
                     new CANNON.Vec3(1.1, 0, 1.4)
                 )
             }
