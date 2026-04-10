@@ -79,14 +79,23 @@ Open `http://localhost:3000` and beam down to Earth. 🛸
 
 ## 🏆 Vibe Jam 2026
 
+> 📋 **[Register your entry here →](https://docs.google.com/forms/d/e/1FAIpQLScDMosFxjSL7SXSP5FYfh_XpDNKYA2bkgbDYRh2WvV7NUo0Ow/viewform)**
+
 - ✅ Built entirely with AI assistance (≥90% AI-generated code)
 - ✅ Created after April 1, 2026
 - ✅ No login, no signup, 100% free
 - ✅ Zero loading screens, zero external assets
-- ✅ Embedded Vibe Jam tracking widget
-- ✅ Portal entry/exit integration
+- ✅ Embedded Vibe Jam tracking widget (`vibejam.cc/2026/widget.js`)
+- ✅ Portal entry/exit integration (`vibejam.cc/portal/2026`)
 
 **One-sentence pitch:** *"You're an alien delivery driver who can fly over traffic — but keeping the pizza on your roof is harder than it looks."*
+
+### Prizes
+| 🏆 Gold | 🥈 Silver | 🥉 Bronze |
+|--------|----------|----------|
+| $20,000 | $10,000 | $5,000 |
+
+**Deadline: May 1, 2026 @ 13:37 UTC**
 
 ---
 
