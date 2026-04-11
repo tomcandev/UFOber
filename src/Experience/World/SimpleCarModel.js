@@ -32,107 +32,109 @@ export default class SimpleCarModel {
         this.chassisContainer.position.y = 0.4
         this.chassisMesh.add(this.chassisContainer)
 
-        // === KART BODY ===
-        // Clean, cohesive kart silhouette (less busy)
-        const bodyGeometry = new THREE.BoxGeometry(1.9, 0.6, 3.2)
-        const bodyMaterial = new THREE.MeshToonMaterial({ color })
-        const bodyMesh = new THREE.Mesh(bodyGeometry, bodyMaterial)
-        bodyMesh.position.y = 0.25
-        bodyMesh.castShadow = true
-        this.chassisContainer.add(bodyMesh)
+        // Premium Car Paint Material (Glossy & Sleek)
+        const bodyMaterial = new THREE.MeshPhysicalMaterial({ 
+            color: color,
+            metalness: 0.6,
+            roughness: 0.15,
+            clearcoat: 1.0,
+            clearcoatRoughness: 0.05
+        })
 
-        // Nose / front fairing
-        const noseGeometry = new THREE.BoxGeometry(1.5, 0.45, 0.8)
-        const noseMesh = new THREE.Mesh(noseGeometry, bodyMaterial)
-        noseMesh.position.set(0, 0.12, 1.9)
+        // Matte Dark Carbon/Trim
+        const darkMaterial = new THREE.MeshStandardMaterial({ 
+            color: 0x111111,
+            metalness: 0.8,
+            roughness: 0.6
+        })
+
+        // Glass Canopy Material
+        const glassMaterial = new THREE.MeshPhysicalMaterial({ 
+            color: 0x010101, 
+            metalness: 0.9, 
+            roughness: 0.0,
+            envMapIntensity: 2.0,
+            clearcoat: 1.0,
+            transparent: true,
+            opacity: 0.85
+        })
+
+        // === MINIMALIST SPORTS CAR DESIGN ===
+
+        // 1. Sleek Main Chassis (Low profile)
+        const chassisGeo = new THREE.BoxGeometry(1.85, 0.35, 3.2, 4, 4, 4)
+        const chassisMesh = new THREE.Mesh(chassisGeo, bodyMaterial)
+        chassisMesh.position.set(0, 0.18, 0.1) // Slightly pushed back
+        chassisMesh.castShadow = true
+        chassisMesh.receiveShadow = true
+        this.chassisContainer.add(chassisMesh)
+
+        // 2. Front Hood Slope (Wedge)
+        const hoodGeo = new THREE.CylinderGeometry(0, 0.925, 0.8, 4, 1)
+        hoodGeo.rotateY(Math.PI / 4) // Make the square base align via 45 deg rot
+        hoodGeo.rotateX(-Math.PI / 2) // Lay it flat to create a wedge slope
+        
+        // Actually, a simpler way to make a sloped nose: a rotated box
+        const noseGeo = new THREE.BoxGeometry(1.85, 0.35, 0.8)
+        const noseMesh = new THREE.Mesh(noseGeo, bodyMaterial)
+        noseMesh.position.set(0, 0.1, 1.8)
+        noseMesh.rotation.x = -Math.PI / 16 // Slight slope down
         noseMesh.castShadow = true
         this.chassisContainer.add(noseMesh)
 
-        // Front bumper (dark)
-        const bumperGeometry = new THREE.BoxGeometry(1.8, 0.22, 0.25)
-        const bumperMaterial = new THREE.MeshToonMaterial({ color: 0x1a1a1a })
-        const bumper = new THREE.Mesh(bumperGeometry, bumperMaterial)
-        bumper.position.set(0, 0.05, 2.2)
-        bumper.castShadow = true
-        this.chassisContainer.add(bumper)
+        // 3. Sleek Glass Teardrop Canopy
+        const canopyGeo = new THREE.SphereGeometry(1, 32, 16)
+        const canopyMesh = new THREE.Mesh(canopyGeo, glassMaterial)
+        canopyMesh.scale.set(0.65, 0.35, 1.3) // Squished width, low height, long depth
+        canopyMesh.position.set(0, 0.45, -0.1) // Shifted to cabin area
+        canopyMesh.castShadow = true
+        this.chassisContainer.add(canopyMesh)
 
-        // Cockpit top
-        const cockpitGeometry = new THREE.BoxGeometry(1.35, 0.35, 1.5)
-        const cockpitMaterial = new THREE.MeshToonMaterial({ color: 0x222222 })
-        const cockpit = new THREE.Mesh(cockpitGeometry, cockpitMaterial)
-        cockpit.position.set(0, 0.62, -0.15)
-        cockpit.castShadow = true
-        this.chassisContainer.add(cockpit)
+        // 4. Side Skirts (Aero kit)
+        const skirtGeo = new THREE.BoxGeometry(0.1, 0.15, 2.2)
+        const skirtLeft = new THREE.Mesh(skirtGeo, darkMaterial)
+        skirtLeft.position.set(-0.95, 0.05, 0)
+        const skirtRight = new THREE.Mesh(skirtGeo, darkMaterial)
+        skirtRight.position.set(0.95, 0.05, 0)
+        this.chassisContainer.add(skirtLeft, skirtRight)
 
-        // Simple rear engine block
-        const engineGeometry = new THREE.BoxGeometry(1.1, 0.28, 0.55)
-        const engineMaterial = new THREE.MeshToonMaterial({ color: 0x333333 })
-        const engine = new THREE.Mesh(engineGeometry, engineMaterial)
-        engine.position.set(0, 0.18, -1.75)
-        engine.castShadow = true
-        this.chassisContainer.add(engine)
-        
-        // Rear spoiler holder
-        const spoilerHolderGeo = new THREE.BoxGeometry(0.15, 0.6, 0.15)
-        const spoilerMat = new THREE.MeshToonMaterial({ color: 0x333333 })
-        const spoilerLeft = new THREE.Mesh(spoilerHolderGeo, spoilerMat)
-        spoilerLeft.position.set(-0.6, 0.5, -1.4)
-        this.chassisContainer.add(spoilerLeft)
-        
-        const spoilerRight = new THREE.Mesh(spoilerHolderGeo, spoilerMat)
-        spoilerRight.position.set(0.6, 0.5, -1.4)
-        this.chassisContainer.add(spoilerRight)
-        
-        // Spoiler wing
-        const wingGeometry = new THREE.BoxGeometry(1.6, 0.1, 0.45)
-        const wingMaterial = new THREE.MeshToonMaterial({ color: color })
-        const wing = new THREE.Mesh(wingGeometry, wingMaterial)
-        wing.position.set(0, 0.85, -1.95)
-        wing.castShadow = true
-        this.chassisContainer.add(wing)
-        
-        // Driver seat (simple representation)
-        const seatGeometry = new THREE.BoxGeometry(0.8, 0.4, 0.6)
-        const seatMaterial = new THREE.MeshToonMaterial({ color: 0x222222 })
-        const seat = new THREE.Mesh(seatGeometry, seatMaterial)
-        seat.position.set(0, 0.5, -0.2)
-        this.chassisContainer.add(seat)
-        
-        // Steering wheel
-        const steeringGeometry = new THREE.TorusGeometry(0.15, 0.03, 8, 16)
-        const steeringMaterial = new THREE.MeshToonMaterial({ color: 0x333333 })
-        const steering = new THREE.Mesh(steeringGeometry, steeringMaterial)
-        steering.position.set(0, 0.6, 0.4)
-        steering.rotation.x = -Math.PI * 0.3
-        this.chassisContainer.add(steering)
-        
-        // Headlights - brighter and more prominent
-        const lightGeometry = new THREE.CircleGeometry(0.15, 16)
-        const lightMaterial = new THREE.MeshToonMaterial({ 
-            color: 0xFFFACD,
-            emissive: 0xFFD700,
-            emissiveIntensity: 0.6
+        // 5. Front Splitter (Carbon Lip)
+        const lipGeo = new THREE.BoxGeometry(1.84, 0.05, 0.4)
+        const lipMesh = new THREE.Mesh(lipGeo, darkMaterial)
+        lipMesh.position.set(0, 0.02, 2.05)
+        this.chassisContainer.add(lipMesh)
+
+        // 6. Rear Diffuser (Carbon)
+        const diffuserGeo = new THREE.BoxGeometry(1.84, 0.25, 0.3)
+        const diffuserMesh = new THREE.Mesh(diffuserGeo, darkMaterial)
+        diffuserMesh.position.set(0, 0.12, -1.55)
+        this.chassisContainer.add(diffuserMesh)
+
+        // 7. Cyberpunk Headlight (Neon Light Bar)
+        const headLightGeo = new THREE.BoxGeometry(1.8, 0.04, 0.1)
+        const headLightMat = new THREE.MeshStandardMaterial({ 
+            color: 0xffffff,
+            emissive: 0xffffff,
+            emissiveIntensity: 4.0
         })
-        
-        const headlightL = new THREE.Mesh(lightGeometry, lightMaterial)
-        headlightL.position.set(-0.5, 0.15, 2.25)
-        this.chassisContainer.add(headlightL)
-        
-        const headlightR = new THREE.Mesh(lightGeometry, lightMaterial)
-        headlightR.position.set(0.5, 0.15, 2.25)
-        this.chassisContainer.add(headlightR)
-        
-        // Headlight rings for depth
-        const ringGeometry = new THREE.TorusGeometry(0.16, 0.03, 8, 16)
-        const ringMaterial = new THREE.MeshToonMaterial({ color: 0x444444 })
-        const ringL = new THREE.Mesh(ringGeometry, ringMaterial)
-        ringL.position.set(-0.5, 0.15, 2.24)
-        ringL.rotation.y = Math.PI / 2
-        this.chassisContainer.add(ringL)
-        const ringR = new THREE.Mesh(ringGeometry, ringMaterial)
-        ringR.position.set(0.5, 0.15, 2.24)
-        ringR.rotation.y = Math.PI / 2
-        this.chassisContainer.add(ringR)
+        const headLight = new THREE.Mesh(headLightGeo, headLightMat)
+        headLight.position.set(0, 0.24, 2.15)
+        headLight.rotation.x = -Math.PI / 16 // Match nose slope
+        this.chassisContainer.add(headLight)
+
+        // 8. Cyberpunk Tail Light (Neon Red Bar)
+        const tailLightGeo = new THREE.BoxGeometry(1.7, 0.06, 0.1)
+        const tailLightMat = new THREE.MeshStandardMaterial({ 
+            color: 0xff0000,
+            emissive: 0xff0000,
+            emissiveIntensity: 3.5
+        })
+        const tailLight = new THREE.Mesh(tailLightGeo, tailLightMat)
+        tailLight.position.set(0, 0.25, -1.65)
+        this.chassisContainer.add(tailLight)
+
+        // Allow color updates to both main chassis parts
+        this.bodyMeshes = [chassisMesh, noseMesh]
         
         // Wheel positions - matching physics EXACTLY
         const wheelPositions = {
@@ -175,7 +177,6 @@ export default class SimpleCarModel {
         
         // Store body material for color changes
         this.bodyMaterial = bodyMaterial
-        this.wingMaterial = wingMaterial
     }
 
     createKartWheel(radius, width, accentColor) {
@@ -184,21 +185,22 @@ export default class SimpleCarModel {
         // Tire: Points along X natively
         const tireGeometry = new THREE.CylinderGeometry(radius, radius, width, 32)
         tireGeometry.rotateZ(Math.PI / 2)
-        const tireMaterial = new THREE.MeshToonMaterial({
+        const tireMaterial = new THREE.MeshStandardMaterial({
             color: 0x0a0a0a,
-            emissive: 0x1a1a1a
+            roughness: 0.9,
+            metalness: 0.1
         })
         const tire = new THREE.Mesh(tireGeometry, tireMaterial)
         tire.castShadow = true
         wheelGroup.add(tire)
 
         // Rim: Points along X
-        const rimGeometry = new THREE.CylinderGeometry(radius * 0.65, radius * 0.65, width + 0.02, 16)
+        const rimGeometry = new THREE.CylinderGeometry(radius * 0.65, radius * 0.65, width + 0.02, 32)
         rimGeometry.rotateZ(Math.PI / 2)
-        const rimMaterial = new THREE.MeshToonMaterial({
-            color: 0xCCCCCC,
-            emissive: accentColor,
-            emissiveIntensity: 0.3
+        const rimMaterial = new THREE.MeshStandardMaterial({
+            color: 0xcccccc,
+            roughness: 0.2,
+            metalness: 0.8
         })
         const rim = new THREE.Mesh(rimGeometry, rimMaterial)
         wheelGroup.add(rim)
@@ -206,7 +208,12 @@ export default class SimpleCarModel {
         // Spokes: Star pattern in the YZ plane (around X axis)
         for (let i = 0; i < 5; i++) {
             const spokeGeometry = new THREE.BoxGeometry(width + 0.04, radius * 0.8, 0.08)
-            const spokeMaterial = new THREE.MeshToonMaterial({ color: accentColor })
+            const spokeMaterial = new THREE.MeshPhysicalMaterial({ 
+                color: accentColor,
+                metalness: 0.5,
+                roughness: 0.2,
+                clearcoat: 1.0 
+            })
             const spoke = new THREE.Mesh(spokeGeometry, spokeMaterial)
             spoke.rotation.x = (i / 5) * Math.PI * 2
             rim.add(spoke)
@@ -215,7 +222,7 @@ export default class SimpleCarModel {
         // Center hub
         const hubGeometry = new THREE.CylinderGeometry(radius * 0.2, radius * 0.2, width + 0.1, 16)
         hubGeometry.rotateZ(Math.PI / 2)
-        const hubMaterial = new THREE.MeshToonMaterial({ color: accentColor })
+        const hubMaterial = new THREE.MeshStandardMaterial({ color: 0x222222, metalness: 0.8, roughness: 0.4 })
         const hub = new THREE.Mesh(hubGeometry, hubMaterial)
         wheelGroup.add(hub)
 
@@ -231,9 +238,6 @@ export default class SimpleCarModel {
     setColor(color) {
         if (this.bodyMaterial) {
             this.bodyMaterial.color.set(color)
-        }
-        if (this.wingMaterial) {
-            this.wingMaterial.color.set(color)
         }
     }
     

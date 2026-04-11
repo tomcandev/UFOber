@@ -269,16 +269,19 @@ export default class SimpleCarController {
             right:    false
         }
 
-        this.driveForce   = 110000  // Scaled for smoothing out with 10x mass
-        this.brakeForce   = 60000   // Balanced brake force
+        this.driveForce   = APP_CONSTANTS.CAR.DRIVE_FORCE
+        this.brakeForce   = APP_CONSTANTS.CAR.BRAKE_FORCE
 
         // Apply forces in preStep — ONLY safe time to apply forces in cannon-es
         this.experience.worldPhysics.instance.addEventListener('preStep', () => {
             const chassis = this.simpleCar.vehicle.chassisBody
             if (!chassis) return
 
+            // Get current speed to apply speed limiter
+            const currentSpeed = chassis.velocity.length()
+
             // Drive: apply force along local +Z (forward for this chassis orientation)
-            if (this.keys.forward) {
+            if (this.keys.forward && currentSpeed < APP_CONSTANTS.CAR.MAX_DRIVE_SPEED) {
                 chassis.applyLocalForce(
                     new CANNON.Vec3(0, 0, this.driveForce),
                     new CANNON.Vec3(0, 0, 0)
@@ -315,11 +318,28 @@ export default class SimpleCarController {
             }
 
             // Cap the turn speed (angular velocity) so it doesn't spin endlessly
-            const maxTurnSpeed = APP_CONSTANTS.CAR.MAX_TURN_SPEED || 2.5
+            const maxTurnSpeed = APP_CONSTANTS.CAR.MAX_TURN_SPEED || 2.2
             if (chassis.angularVelocity.y > maxTurnSpeed) {
                 chassis.angularVelocity.y = maxTurnSpeed
             } else if (chassis.angularVelocity.y < -maxTurnSpeed) {
                 chassis.angularVelocity.y = -maxTurnSpeed
+            }
+
+            // ANTI-ROLL STABILIZER:
+            // High speed turns tend to flip rigid bodies. We artificially dampen 
+            // the roll (Z axis) and pitch (X axis) angular velocities to keep the car planted.
+            chassis.angularVelocity.x *= 0.90
+            chassis.angularVelocity.z *= 0.90
+            
+            // Artificial gravity pull when not grounded helps prevent flipping
+            const upVector = new CANNON.Vec3(0, 1, 0)
+            const carUp = new CANNON.Vec3(0, 1, 0)
+            chassis.quaternion.vmult(upVector, carUp)
+            
+            // If the car is tilting but not completely flipped, gently pull it upright
+            if (carUp.y > 0 && carUp.y < 0.95) {
+                chassis.angularVelocity.x *= 0.8
+                chassis.angularVelocity.z *= 0.8
             }
         })
 

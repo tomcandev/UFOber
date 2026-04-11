@@ -24,14 +24,14 @@ export default class Renderer {
         })
 
         this.instance.setSize(this.sizes.width, this.sizes.height)
-        this.instance.setPixelRatio(this.sizes.devicePixelRatio)
+        this.instance.setPixelRatio(this.sizes.pixelRatio)
         this.instance.setClearColor('#211d20')
         this.instance.autoClear = false
     }
 
     resize() {
         this.instance.setSize(this.sizes.width, this.sizes.height)
-        this.instance.setPixelRatio(this.sizes.devicePixelRatio)
+        this.instance.setPixelRatio(this.sizes.pixelRatio)
     }
 
     update() {

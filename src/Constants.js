@@ -7,15 +7,19 @@ export const APP_CONSTANTS = {
         // Steering force multiplier. 
         // Higher = turns faster/sharper, Lower = turns wider/heavier
         // Changed from 0.22 to 0.18 as requested.
-        STEERING_FORCE_MULTIPLIER: 0.18,
+        STEERING_FORCE_MULTIPLIER: 0.16,
 
         // Max turn speed (angular velocity limit).
-        // Prevents the car from spinning out of control when holding the turn key.
-        // Higher = can spin faster, Lower = limits spinning speed
-        MAX_TURN_SPEED: 2.5,
+        MAX_TURN_SPEED: 2.2,
 
-        // You can add more physics constants here later if needed:
-        // DRIVE_FORCE: 110000,
-        // BRAKE_FORCE: 60000,
+        // Drive Force (how fast it accelerates)
+        DRIVE_FORCE: 90000,
+
+        // Max Drive Speed (linear velocity limit)
+        // Prevents the car from becoming a blurry rocket when holding the gas
+        MAX_DRIVE_SPEED: 35,
+
+        // Brake Force
+        BRAKE_FORCE: 60000,
     }
 }
