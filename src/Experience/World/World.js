@@ -9,6 +9,7 @@ import GameManager from "./GameManager.js";
 import CargoSystem from "./CargoSystem.js";
 import TrafficLights from "./TrafficLights.js";
 import Obstacles from "./Obstacles.js";
+import ParkingLots from "./ParkingLots.js";
 
 export default class World {
     constructor(experience) {
@@ -36,6 +37,9 @@ export default class World {
 
         // Road hazards
         this.obstacles = new Obstacles(this)
+
+        // Parking areas
+        this.parkingLots = new ParkingLots(this)
     }
 
     update() {
