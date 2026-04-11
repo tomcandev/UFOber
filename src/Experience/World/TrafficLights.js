@@ -30,6 +30,9 @@ export default class TrafficLights {
         const fourWays = this.cityMap.intersections.filter(i => i.type === 'fourway')
 
         fourWays.forEach(intersection => {
+            // Only place lights at ~40% of intersections to reduce clutter
+            if (Math.random() > 0.4) return
+
             const group = this.createLightPoles(intersection.x, intersection.z)
             this.lightGroups.push(group)
         })
@@ -39,12 +42,12 @@ export default class TrafficLights {
     }
 
     createLightPoles(x, z) {
-        const offset = 8 // how far from center to place the pole
+        const offset = 9 // Moved to the corner (road half-width is 7)
         const poleHeight = 4.5
 
-        // We place 2 poles per intersection: one for NS traffic, one for EW traffic
-        const nsLights = this.createSinglePole(x + offset, z, poleHeight, 0) // faces Z (north-south traffic)
-        const ewLights = this.createSinglePole(x, z + offset, poleHeight, Math.PI / 2) // faces X (east-west traffic)
+        // Use offsets on BOTH axes to move poles to the corners (sidewalks)
+        const nsLights = this.createSinglePole(x - offset, z - offset, poleHeight, 0) 
+        const ewLights = this.createSinglePole(x + offset, z + offset, poleHeight, Math.PI / 2) 
 
         return { nsLights, ewLights }
     }

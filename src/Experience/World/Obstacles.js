@@ -26,7 +26,7 @@ export default class Obstacles {
     createSpeedBumps() {
         const carStartX = 55, carStartZ = 5 // Car spawn position from SimpleCarPhysics
         let count = 0
-        const maxBumps = 6
+        const maxBumps = 3
 
         for (let row = 1; row < this.cityMap.gridSize - 1; row++) {
             for (let col = 1; col < this.cityMap.gridSize - 1; col++) {

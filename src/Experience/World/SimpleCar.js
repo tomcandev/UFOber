@@ -143,13 +143,18 @@ export default class SimpleCar {
             this.simpleCarModel.updateMeshPosition(this.rearWheelMesh2, this.vehicle.wheelBodies[1])
         }
 
-        // Safety net: auto-reset if car falls out of bounds
+        // Safety net: auto-reset if car escapes the arena
+        // Walls are at ±200 (inside face). Ground is at y=0.
+        // Trigger if car goes below y=-3 (fell through floor) or beyond ±205 (past walls).
         const chassis = this.vehicle?.chassisBody
-        if (chassis) {
+        if (chassis && !this._resetCooldown) {
             const p = chassis.position
-            if (p.y < -10 || Math.abs(p.x) > 250 || Math.abs(p.z) > 250) {
-                console.warn('Car fell out of bounds, resetting position')
+            if (p.y < -3 || Math.abs(p.x) > 205 || Math.abs(p.z) > 205) {
+                console.warn(`Car out of bounds at (${p.x.toFixed(1)}, ${p.y.toFixed(1)}, ${p.z.toFixed(1)}) — resetting`)
                 this.resetPosition()
+                // Cooldown prevents multiple resets in consecutive frames
+                this._resetCooldown = true
+                setTimeout(() => { this._resetCooldown = false }, 1000)
             }
         }
         

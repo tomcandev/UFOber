@@ -46,27 +46,32 @@ export default class Floor {
     }
 
     addInvisibleWalls() {
-        const wallHeight = 15
-        const arenaSize = 190
-        const wallThickness = 10  // Thick walls to prevent tunneling at high speed
-        
+        // CANNON.Box takes HALF-extents (half width, half height, half depth)
+        // Ground is 400x400, so arena boundary is at ±200 on X and Z.
+        const halfH = 8      // Wall half-height = 8 (full height = 16 units)
+        const halfT = 8      // Wall half-thickness = 8 (full = 16 — thick enough to stop any speed)
+        const halfL = 216    // Wall half-length = slightly beyond arena corners
+        const edge  = 200    // Distance from centre to inside face of wall
+
         const wallConfigs = [
-            { pos: [0, wallHeight/2, -arenaSize], size: [200 + wallThickness, wallHeight, wallThickness] },
-            { pos: [0, wallHeight/2, arenaSize], size: [200 + wallThickness, wallHeight, wallThickness] },
-            { pos: [-arenaSize, wallHeight/2, 0], size: [wallThickness, wallHeight, 200 + wallThickness] },
-            { pos: [arenaSize, wallHeight/2, 0], size: [wallThickness, wallHeight, 200 + wallThickness] }
+            // pos: centre of the wall body, halfExtents: [halfX, halfY, halfZ]
+            { pos: [0,    halfH, -(edge + halfT)], ext: [halfL, halfH, halfT] }, // North
+            { pos: [0,    halfH,  (edge + halfT)], ext: [halfL, halfH, halfT] }, // South
+            { pos: [-(edge + halfT), halfH, 0],    ext: [halfT, halfH, halfL] }, // West
+            { pos: [ (edge + halfT), halfH, 0],    ext: [halfT, halfH, halfL] }, // East
         ]
-        
+
         const wallMaterial = new CANNON.Material('wallMaterial')
-        wallMaterial.friction = 0.3
-        wallMaterial.restitution = 0.2
-        
-        wallConfigs.forEach(config => {
+        wallMaterial.friction    = 0.1
+        wallMaterial.restitution = 0.3
+        this.wallMaterial = wallMaterial  // expose so wheels can register contact
+
+        wallConfigs.forEach(cfg => {
             const wallBody = new CANNON.Body({
-                type: CANNON.Body.STATIC,
-                shape: new CANNON.Box(new CANNON.Vec3(config.size[0], config.size[1], config.size[2]))
+                type:  CANNON.Body.STATIC,
+                shape: new CANNON.Box(new CANNON.Vec3(cfg.ext[0], cfg.ext[1], cfg.ext[2]))
             })
-            wallBody.position.set(config.pos[0], config.pos[1], config.pos[2])
+            wallBody.position.set(cfg.pos[0], cfg.pos[1], cfg.pos[2])
             wallBody.material = wallMaterial
             this.worldPhysics.addBody(wallBody)
         })
