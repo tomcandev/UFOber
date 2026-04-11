@@ -1,5 +1,6 @@
 import * as CANNON from 'cannon-es'
 import * as THREE from 'three'
+import { APP_CONSTANTS } from '../../Constants.js'
 
 export default class SimpleCarController {
     constructor(world) {
@@ -294,23 +295,31 @@ export default class SimpleCarController {
             // SWAPPED left and right logic to fix inverted steering
             if (this.keys.right) {
                 chassis.applyLocalForce(
-                    new CANNON.Vec3(0, 0, -this.driveForce * 0.15),
+                    new CANNON.Vec3(0, 0, -this.driveForce * APP_CONSTANTS.CAR.STEERING_FORCE_MULTIPLIER),
                     new CANNON.Vec3(-1.1, 0, 1.4)   // front-left wheel contact point
                 )
                 chassis.applyLocalForce(
-                    new CANNON.Vec3(0, 0, this.driveForce * 0.15),
+                    new CANNON.Vec3(0, 0, this.driveForce * APP_CONSTANTS.CAR.STEERING_FORCE_MULTIPLIER),
                     new CANNON.Vec3(1.1, 0, 1.4)    // front-right wheel contact point
                 )
             }
             if (this.keys.left) {
                 chassis.applyLocalForce(
-                    new CANNON.Vec3(0, 0, this.driveForce * 0.15),
+                    new CANNON.Vec3(0, 0, this.driveForce * APP_CONSTANTS.CAR.STEERING_FORCE_MULTIPLIER),
                     new CANNON.Vec3(-1.1, 0, 1.4)
                 )
                 chassis.applyLocalForce(
-                    new CANNON.Vec3(0, 0, -this.driveForce * 0.15),
+                    new CANNON.Vec3(0, 0, -this.driveForce * APP_CONSTANTS.CAR.STEERING_FORCE_MULTIPLIER),
                     new CANNON.Vec3(1.1, 0, 1.4)
                 )
+            }
+
+            // Cap the turn speed (angular velocity) so it doesn't spin endlessly
+            const maxTurnSpeed = APP_CONSTANTS.CAR.MAX_TURN_SPEED || 2.5
+            if (chassis.angularVelocity.y > maxTurnSpeed) {
+                chassis.angularVelocity.y = maxTurnSpeed
+            } else if (chassis.angularVelocity.y < -maxTurnSpeed) {
+                chassis.angularVelocity.y = -maxTurnSpeed
             }
         })
 

@@ -142,6 +142,16 @@ export default class SimpleCar {
         if (this.rearWheelMesh2) {
             this.simpleCarModel.updateMeshPosition(this.rearWheelMesh2, this.vehicle.wheelBodies[1])
         }
+
+        // Safety net: auto-reset if car falls out of bounds
+        const chassis = this.vehicle?.chassisBody
+        if (chassis) {
+            const p = chassis.position
+            if (p.y < -10 || Math.abs(p.x) > 250 || Math.abs(p.z) > 250) {
+                console.warn('Car fell out of bounds, resetting position')
+                this.resetPosition()
+            }
+        }
         
         // Update camera to follow car
         if (!this.experience.camera.testingMode && this.chassisMesh) {

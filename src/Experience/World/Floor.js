@@ -46,19 +46,20 @@ export default class Floor {
     }
 
     addInvisibleWalls() {
-        const wallHeight = 10
+        const wallHeight = 15
         const arenaSize = 190
+        const wallThickness = 10  // Thick walls to prevent tunneling at high speed
         
         const wallConfigs = [
-            { pos: [0, wallHeight/2, -arenaSize], size: [200, wallHeight, 2] },
-            { pos: [0, wallHeight/2, arenaSize], size: [200, wallHeight, 2] },
-            { pos: [-arenaSize, wallHeight/2, 0], size: [2, wallHeight, 200] },
-            { pos: [arenaSize, wallHeight/2, 0], size: [2, wallHeight, 200] }
+            { pos: [0, wallHeight/2, -arenaSize], size: [200 + wallThickness, wallHeight, wallThickness] },
+            { pos: [0, wallHeight/2, arenaSize], size: [200 + wallThickness, wallHeight, wallThickness] },
+            { pos: [-arenaSize, wallHeight/2, 0], size: [wallThickness, wallHeight, 200 + wallThickness] },
+            { pos: [arenaSize, wallHeight/2, 0], size: [wallThickness, wallHeight, 200 + wallThickness] }
         ]
         
         const wallMaterial = new CANNON.Material('wallMaterial')
-        wallMaterial.friction = 0.1
-        wallMaterial.restitution = 0.1
+        wallMaterial.friction = 0.3
+        wallMaterial.restitution = 0.2
         
         wallConfigs.forEach(config => {
             const wallBody = new CANNON.Body({
